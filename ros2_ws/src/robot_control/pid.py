@@ -15,4 +15,7 @@ class PID:
             derivative = (error - self.prev_error) / dt
         self.prev_error = error
         output = self.kp * error + self.ki * self.integral + self.kd * derivative
+        # anti-windup: batalkan integrasi saat keluaran jenuh searah error
+        if abs(output) > self.limit and output * error > 0:
+            self.integral -= error * dt
         return max(-self.limit, min(self.limit, output))
